@@ -8,29 +8,40 @@
     box-sizing: border-box;
 }
 
-body {
+body.dark {
     background-color: #000000;
-    color: #ffffff;
+    color: #FFFFFF;
+}
+
+body.light {
+    background-color: #FFFFFF;
+    color: #000000;
+}
+
+/* Remove any default browser/OS styling */
+html,
+body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
     font-family: 'Cascadia Code', monospace;
     font-weight: 300;
     line-height: 1.6;
     min-height: 100vh;
-    padding: 20px;
+    padding: 1rem;
+    box-sizing: border-box;
+    transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 /* Container styles */
 .container {
     max-width: 1200px;
     margin: 0 auto;
-}
-
-/* Card-like containers */
-.card {
-    background-color: #111111;
-    border-radius: 12px;
-    padding: 24px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
-    border: 1px solid #222222;
 }
 
 /* App Layout */
@@ -54,103 +65,98 @@ body {
     padding-top: 40px;
 }
 
-.ascii-logo {
-    font-family: 'Cascadia Code', 'Courier New', monospace;
-    font-size: clamp(0.5rem, 2.5vw, 1.4rem);
-    color: #ffffff;
-    line-height: 1.0;
-    white-space: pre;
-    margin: 0;
-    padding: 0;
-    max-width: 100%;
-    font-weight: 400;
-    letter-spacing: 0;
-    word-spacing: 0;
-    text-align: left;
-    display: inline-block;
-    box-sizing: border-box;
-    overflow-x: hidden;
+.thing {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
-@media (max-width: 768px) {
-    .ascii-logo {
-        font-size: clamp(0.4rem, 2.2vw, 1.0rem);
-        padding: 0 15px;
-    }
+.error-message {
+    font-weight: 500;
+    color: red;
+    margin-left: 1rem;
 }
 
-@media (max-width: 480px) {
-    .ascii-logo {
-        font-size: clamp(0.3rem, 1.8vw, 0.75rem);
-        padding: 0 10px;
-        line-height: 1.1;
-    }
+body.dark .form-group label {
+    color: #FFFFFF;
 }
 
-
-/* Login form */
-.login-container {
-    max-width: 400px;
-    margin: 0 auto;
-    background: none;
-    padding: 32px;
-}
-
-.login-container h2 {
-    text-align: center;
-    margin-bottom: 48px;
-    font-size: 1.8rem;
-    font-weight: 300;
-    color: #ffffff;
-    letter-spacing: 0.3em;
-}
-
-.form-group {
-    margin-bottom: 32px;
+body.light .form-group label {
+    color: #000000;
 }
 
 .form-group label {
     display: block;
-    margin-bottom: 12px;
+    margin-bottom: 1rem;
     font-weight: 300;
-    color: #ffffff;
-    font-size: 0.9rem;
+    font-size: 1rem;
     letter-spacing: 0.1em;
+}
+
+body.dark .form-group input {
+    border: 2px solid #ffffff;
+    color: #ffffff;
+}
+
+body.light .form-group input {
+    border: 2px solid #000000;
+    color: #000000;
 }
 
 .form-group input {
     width: 100%;
-    padding: 16px 20px;
+    padding: 1rem 1.2rem;
     background: none;
-    border: 1px solid #ffffff;
-    border-radius: 12px;
-    color: #ffffff;
+    border-radius: 1rem;
     font-family: 'Cascadia Code', monospace;
     font-size: 1rem;
     font-weight: 300;
     transition: all 0.2s ease;
 }
 
-.form-group input:focus {
-    outline: none;
+body.dark .form-group input:focus {
     background-color: #ffffff;
     color: #000000;
     border-color: #ffffff;
 }
 
-.form-group input::placeholder {
+body.light .form-group input:focus {
+    background-color: #000000;
+    color: #FFFFFF;
+    border-color: #000000;
+}
+
+.form-group input:focus {
+    outline: none;
+}
+
+body.dark .form-group input::placeholder {
     color: #888888;
+}
+
+body.light .form-group input::placeholder {
+    color: #444444;
+}
+
+.form-group input::placeholder {
     font-weight: 300;
 }
 
-/* Buttons */
+body.dark button {
+    color: #ffffff;
+    border: 2px solid #ffffff;
+}
+
+body.light button {
+    color: #000000;
+    border: 2px solid #000000;
+}
+
 button {
-    width: 100%;
+    width: 25%;
     padding: 16px 0;
     background: none;
-    color: #ffffff;
-    border: 1px solid #ffffff;
-    border-radius: 12px;
+    border-radius: 1rem;
     font-family: 'Cascadia Code', monospace;
     font-weight: 300;
     font-size: 1rem;
@@ -160,9 +166,14 @@ button {
     margin-top: 16px;
 }
 
-button:hover {
+body.dark button:hover {
     background-color: #ffffff;
     color: #000000;
+}
+
+body.light button:hover {
+    background-color: #000000;
+    color: #FFFFFF;
 }
 
 button:active {
@@ -179,6 +190,64 @@ a {
 
 a:hover {
     color: #6bb6ff;
+}
+
+/* Theme Select Styling */
+.display-mode-select {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: auto;
+    min-width: 5rem;
+    border-radius: .5rem;
+    padding: .5rem 1rem;
+    font-family: 'Cascadia Code', monospace;
+    font-weight: 300;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 2px solid;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+}
+
+body.dark .display-mode-select {
+    background-color: #000000;
+    border: 2px solid #ffffff;
+    color: #ffffff;
+}
+
+body.light .display-mode-select {
+    background-color: #FFFFFF;
+    border: 2px solid #000000;
+    color: #000000;
+}
+
+.display-mode-select:focus {
+    outline: 1px;
+}
+
+body.dark .display-mode-select:hover {
+    background-color: #ffffff;
+    color: #000000;
+}
+
+body.light .display-mode-select:hover {
+    background-color: #000000;
+    color: #ffffff;
+}
+
+body.dark .display-mode-select option {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+    border: 1px solid #ffffff !important;
+}
+
+body.light .display-mode-select option {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #000000 !important;
 }
 
 /* Utility classes */

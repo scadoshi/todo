@@ -7,8 +7,10 @@ edition = "2021"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
+anyhow = "1.0.100"
 dioxus = { version = "0.6.0", features = [] }
 rusqlite = "0.37.0"
+thiserror = "2.0.16"
 
 [features]
 default = ["desktop"]
