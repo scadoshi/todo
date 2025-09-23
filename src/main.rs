@@ -6,7 +6,13 @@ const MAIN_CSS: Asset = asset!("/assets/main.css");
 
 #[allow(dead_code)]
 fn drop_tables(conn: &Connection) {
-    conn.execute("DROP TABLE learn_dioxus;", ()).unwrap();
+    conn.execute_batch(
+        r#"
+        DROP TABLE IF EXISTS things;
+        DROP TABLE IF EXISTS config;
+        "#,
+    )
+    .unwrap();
 }
 
 #[allow(dead_code)]
@@ -15,7 +21,8 @@ fn create_table_if_not_exists(conn: &Connection) {
         r#"
         BEGIN;
         CREATE TABLE IF NOT EXISTS things (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
-        CREATE TABLE IF NOT EXISTS config (display_mode INT NOT NULL DEFAULT 0);
+        CREATE TABLE IF NOT EXISTS config (light_mode INT NOT NULL);
+        INSERT INTO config (light_mode) VALUES (0);
         COMMIT;
         "#,
     )
@@ -46,24 +53,24 @@ fn get_things(conn: Signal<Connection>) -> Vec<Thing> {
         .collect()
 }
 
-fn set_display_mode(conn: Signal<Connection>, mode: &DisplayMode) {
-    let mode_num: u32 = mode.into();
+fn toggle_light_mode(conn: Signal<Connection>, current: i64) {
+    let new = match current {
+        0 => 1,
+        _ => 0,
+    };
     conn.read()
-        .execute("UPDATE config SET display_mode = ?1;", [&mode_num])
+        .execute("UPDATE config SET light_mode = ?1;", [&new])
         .unwrap();
 }
 
-fn get_display_mode(conn: Signal<Connection>) -> DisplayMode {
+fn get_light_mode(conn: Signal<Connection>) -> i64 {
     let read = conn.read();
-    let mut stm = read.prepare("SELECT display_mode FROM config;").unwrap();
-    let result: Vec<DisplayMode> = stm
-        .query_map([], |row| {
-            Ok(DisplayMode::from(row.get::<_, u32>(0).unwrap()))
-        })
-        .unwrap()
-        .map(|res| res.unwrap())
-        .collect();
-    result.into_iter().next().unwrap_or(DisplayMode::Dark)
+    println!("about to select");
+    let result = read
+        .query_row("SELECT light_mode FROM config;", [], |row| row.get(0))
+        .unwrap();
+    println!("{}", result);
+    result
 }
 
 fn main() {
@@ -88,11 +95,11 @@ pub fn Main() -> Element {
     let mut thing: Signal<String> = use_signal(|| String::new());
     let mut things = use_signal(|| get_things(conn));
     let mut error: Signal<Option<String>> = use_signal(|| None);
-    let mut display_mode: Signal<DisplayMode> = use_signal(|| get_display_mode(conn));
+    let mut light_mode: Signal<i64> = use_signal(|| get_light_mode(conn));
 
     rsx! {
     body {
-        class : display_mode().to_string(),
+        class : light_mode_string(light_mode()),
         div {
             label { r#for : "thing input", "thing input"}
             if let Some(e) = error() {
@@ -100,24 +107,13 @@ pub fn Main() -> Element {
             }
             div {
                 class : "form-group",
-                select {
-                    // type : "select",
-                    value: "{display_mode()}",
-                    class : "display-mode-select",
-                    onchange : move |event: FormEvent| {
-                        let selection = event.value();
-                        let new = DisplayMode::from(selection);
-                        if new !=  display_mode() {
-                            set_display_mode(conn, &new); // set in backend
-                            display_mode.set(new); // set in frontend
-                        }
+                p {
+                    class : "theme-toggle",
+                    onclick : move |_| {
+                        toggle_light_mode(conn, light_mode());
+                        light_mode.set(toggle(light_mode()));
                     },
-                    for mode in DisplayMode::all_variants() {
-                        option {
-                            value: "{mode}", "{mode}"
-                        }
-                    }
-
+                    { light_mode_string(light_mode()) }
                 }
             }
             div {
@@ -201,8 +197,6 @@ impl<'a> From<&'a Row<'a>> for Thing {
 enum InvalidSomeString {
     #[error("must not be empty")]
     Empty,
-    #[error("must not be only whitespace")]
-    Whitespace,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -210,12 +204,9 @@ struct SomeString(String);
 
 impl SomeString {
     pub fn new(s: &str) -> Result<Self, InvalidSomeString> {
-        if s.is_empty() {
-            return Err(InvalidSomeString::Empty);
-        }
         let t = s.trim();
         if t.is_empty() {
-            return Err(InvalidSomeString::Whitespace);
+            return Err(InvalidSomeString::Empty);
         }
         Ok(Self(t.to_string()))
     }
@@ -232,50 +223,16 @@ impl TryFrom<&str> for SomeString {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
-pub enum DisplayMode {
-    Dark,
-    Light,
-}
-
-impl DisplayMode {
-    fn all_variants() -> Vec<DisplayMode> {
-        vec![DisplayMode::Dark, DisplayMode::Light]
+fn toggle(light_mode: i64) -> i64 {
+    match light_mode {
+        0 => 1,
+        _ => 0,
     }
 }
 
-impl std::fmt::Display for DisplayMode {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            DisplayMode::Dark => write!(f, "dark"),
-            DisplayMode::Light => write!(f, "light"),
-        }
-    }
-}
-
-impl From<&DisplayMode> for u32 {
-    fn from(value: &DisplayMode) -> Self {
-        match value {
-            DisplayMode::Dark => 0,
-            DisplayMode::Light => 1,
-        }
-    }
-}
-
-impl From<u32> for DisplayMode {
-    fn from(value: u32) -> Self {
-        match value {
-            1 => DisplayMode::Light,
-            _ => DisplayMode::Dark,
-        }
-    }
-}
-
-impl From<String> for DisplayMode {
-    fn from(value: String) -> Self {
-        match value.to_lowercase().as_str() {
-            "light" => DisplayMode::Light,
-            _ => DisplayMode::Dark,
-        }
+fn light_mode_string(value: i64) -> String {
+    match value {
+        1 => "light".to_string(),
+        _ => "dark".to_string(),
     }
 }

@@ -114,18 +114,6 @@ body.light .form-group input {
     transition: all 0.2s ease;
 }
 
-body.dark .form-group input:focus {
-    background-color: #ffffff;
-    color: #000000;
-    border-color: #ffffff;
-}
-
-body.light .form-group input:focus {
-    background-color: #000000;
-    color: #FFFFFF;
-    border-color: #000000;
-}
-
 .form-group input:focus {
     outline: none;
 }
@@ -166,34 +154,17 @@ button {
     margin-top: 16px;
 }
 
-body.dark button:hover {
-    background-color: #ffffff;
-    color: #000000;
-}
-
-body.light button:hover {
-    background-color: #000000;
-    color: #FFFFFF;
+button:hover {
+    transform: translateY(-2px);
+    transition: all 0.2s ease;
 }
 
 button:active {
     transform: scale(0.98);
 }
 
-/* Links */
-a {
-    color: #4a9eff;
-    text-decoration: none;
-    font-weight: 400;
-    transition: color 0.2s ease;
-}
-
-a:hover {
-    color: #6bb6ff;
-}
-
 /* Theme Select Styling */
-.display-mode-select {
+.theme-toggle {
     position: absolute;
     top: 1rem;
     right: 1rem;
@@ -201,6 +172,7 @@ a:hover {
     min-width: 5rem;
     border-radius: .5rem;
     padding: .5rem 1rem;
+    padding-bottom: .2rem;
     font-family: 'Cascadia Code', monospace;
     font-weight: 300;
     font-size: 0.9rem;
@@ -212,39 +184,30 @@ a:hover {
     appearance: none;
 }
 
-body.dark .display-mode-select {
+body.dark .theme-toggle {
     background-color: #000000;
     border: 2px solid #ffffff;
     color: #ffffff;
 }
 
-body.light .display-mode-select {
+body.light .theme-toggle {
     background-color: #FFFFFF;
     border: 2px solid #000000;
     color: #000000;
 }
 
-.display-mode-select:focus {
-    outline: 1px;
+.theme-toggle:hover {
+    transform: translateY(-2px);
+    transition: all 0.2s ease;
 }
 
-body.dark .display-mode-select:hover {
-    background-color: #ffffff;
-    color: #000000;
-}
-
-body.light .display-mode-select:hover {
-    background-color: #000000;
-    color: #ffffff;
-}
-
-body.dark .display-mode-select option {
+body.dark .theme-toggle option {
     background-color: #000000 !important;
     color: #ffffff !important;
     border: 1px solid #ffffff !important;
 }
 
-body.light .display-mode-select option {
+body.light .theme-toggle option {
     background-color: #ffffff !important;
     color: #000000 !important;
     border: 1px solid #000000 !important;
